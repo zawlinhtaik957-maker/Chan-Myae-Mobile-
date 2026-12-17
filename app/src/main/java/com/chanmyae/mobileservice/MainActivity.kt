@@ -13,12 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -38,7 +33,7 @@ import androidx.compose.ui.unit.sp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ChanMyaeApp() }
+        setContent { ChanMyaeApp(useCustomBackground = false) }
     }
 }
 
@@ -65,7 +60,7 @@ data class SaleItem(
     val amount: Long,
     val isToday: Boolean = false,
     val isThisMonth: Boolean = true,
-    val icon: ImageVector = Icons.Default.Smartphone
+    val icon: ImageVector = Icons.Filled.PhoneAndroid
 )
 
 data class RepairItem(
@@ -73,7 +68,7 @@ data class RepairItem(
     val name: String,
     val date: String,
     val fee: Long,
-    val status: String // "In Progress" or "Done"
+    val status: String
 )
 
 data class AccessoryItem(
@@ -109,10 +104,10 @@ fun ChanMyaeApp(useCustomBackground: Boolean = false) {
 
     val accessoriesList = remember {
         mutableStateListOf(
-            AccessoryItem(1L, "Charger 25W", 35_000L, Icons.Default.Power),
-            AccessoryItem(2L, "USB Cable", 10_000L, Icons.Default.Cable),
-            AccessoryItem(3L, "Earphones", 15_000L, Icons.Default.Headphones),
-            AccessoryItem(4L, "Power Bank 20000mAh", 45_000L, Icons.Default.BatteryChargingFull)
+            AccessoryItem(1L, "Charger 25W", 35_000L, Icons.Filled.ShoppingCart),
+            AccessoryItem(2L, "USB Cable", 10_000L, Icons.Filled.ShoppingCart),
+            AccessoryItem(3L, "Earphones", 15_000L, Icons.Filled.ShoppingCart),
+            AccessoryItem(4L, "Power Bank 20000mAh", 45_000L, Icons.Filled.ShoppingCart)
         )
     }
 
@@ -150,28 +145,28 @@ fun ChanMyaeApp(useCustomBackground: Boolean = false) {
                     ) {
                         BottomNavItem(
                             label = "Home",
-                            icon = Icons.Default.Home,
+                            icon = Icons.Filled.Home,
                             selected = currentScreen == AppScreen.HOME,
                             onClick = { currentScreen = AppScreen.HOME },
                             modifier = Modifier.weight(1f)
                         )
                         BottomNavItem(
                             label = "Sales",
-                            icon = Icons.Default.ShoppingCart,
+                            icon = Icons.Filled.ShoppingCart,
                             selected = currentScreen == AppScreen.SALES,
                             onClick = { currentScreen = AppScreen.SALES },
                             modifier = Modifier.weight(1f)
                         )
                         BottomNavItem(
                             label = "Repair",
-                            icon = Icons.Default.Build,
+                            icon = Icons.Filled.Build,
                             selected = currentScreen == AppScreen.REPAIR,
                             onClick = { currentScreen = AppScreen.REPAIR },
                             modifier = Modifier.weight(1f)
                         )
                         BottomNavItem(
                             label = "More",
-                            icon = Icons.Default.MoreHoriz,
+                            icon = Icons.Filled.MoreHoriz,
                             selected = currentScreen == AppScreen.REPORTS || currentScreen == AppScreen.ACCESSORIES,
                             onClick = { currentScreen = AppScreen.REPORTS },
                             modifier = Modifier.weight(1f)
@@ -246,7 +241,7 @@ fun ChanMyaeApp(useCustomBackground: Boolean = false) {
                         showAddDialog = false
                     },
                     onSaveAccessory = { name, price ->
-                        accessoriesList.add(0, AccessoryItem(System.currentTimeMillis(), name, price, Icons.Default.DevicesOther))
+                        accessoriesList.add(0, AccessoryItem(System.currentTimeMillis(), name, price, Icons.Filled.ShoppingCart))
                         showAddDialog = false
                     },
                     onSaveExpense = { extraExpense ->
@@ -289,7 +284,6 @@ private fun HomeScreen(
     onNavigate: (AppScreen) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        // Top Brand Banner
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -311,10 +305,10 @@ private fun HomeScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.BuildCircle,
+                            imageVector = Icons.Filled.Build,
                             contentDescription = "Logo",
                             tint = HeaderBlueStart,
-                            modifier = Modifier.size(34.dp)
+                            modifier = Modifier.size(28.dp)
                         )
                     }
                     Spacer(Modifier.width(12.dp))
@@ -335,7 +329,7 @@ private fun HomeScreen(
                 }
                 IconButton(onClick = { onNavigate(AppScreen.REPORTS) }) {
                     Icon(
-                        imageVector = Icons.Outlined.Notifications,
+                        imageVector = Icons.Filled.Notifications,
                         contentDescription = "Notifications",
                         tint = Color.White
                     )
@@ -363,7 +357,6 @@ private fun HomeScreen(
 
             Spacer(Modifier.height(14.dp))
 
-            // Row 1: Mobile Sales & Phone Repair
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -371,7 +364,7 @@ private fun HomeScreen(
                 MenuTile(
                     title = "Mobile Sales",
                     subtitle = "Sell Phones",
-                    icon = Icons.Default.Smartphone,
+                    icon = Icons.Filled.PhoneAndroid,
                     brush = TileSalesBrush,
                     onClick = { onNavigate(AppScreen.SALES) },
                     modifier = Modifier.weight(1f)
@@ -379,7 +372,7 @@ private fun HomeScreen(
                 MenuTile(
                     title = "Phone Repair",
                     subtitle = "Repair Records",
-                    icon = Icons.Default.Build,
+                    icon = Icons.Filled.Build,
                     brush = TileRepairBrush,
                     onClick = { onNavigate(AppScreen.REPAIR) },
                     modifier = Modifier.weight(1f)
@@ -388,7 +381,6 @@ private fun HomeScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            // Row 2: Accessories & Reports
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -396,7 +388,7 @@ private fun HomeScreen(
                 MenuTile(
                     title = "Accessories",
                     subtitle = "Accessories Sales",
-                    icon = Icons.Default.Headphones,
+                    icon = Icons.Filled.ShoppingCart,
                     brush = TileAccBrush,
                     onClick = { onNavigate(AppScreen.ACCESSORIES) },
                     modifier = Modifier.weight(1f)
@@ -404,7 +396,7 @@ private fun HomeScreen(
                 MenuTile(
                     title = "Reports",
                     subtitle = "View Summary",
-                    icon = Icons.Default.BarChart,
+                    icon = Icons.Filled.Info,
                     brush = TileReportBrush,
                     onClick = { onNavigate(AppScreen.REPORTS) },
                     modifier = Modifier.weight(1f)
@@ -413,7 +405,6 @@ private fun HomeScreen(
 
             Spacer(Modifier.height(14.dp))
 
-            // Today Summary Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
@@ -501,7 +492,7 @@ private fun SummaryStat(label: String, value: String, valueColor: Color) {
 private fun TopBlueScreenBar(
     title: String,
     onBack: () -> Unit,
-    trailingIcon: ImageVector? = Icons.Default.Add,
+    trailingIcon: ImageVector? = Icons.Filled.Add,
     onTrailingClick: (() -> Unit)? = null
 ) {
     Row(
@@ -515,7 +506,7 @@ private fun TopBlueScreenBar(
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    imageVector = Icons.Filled.ArrowBack,
                     contentDescription = "Back",
                     tint = Color.White
                 )
@@ -663,21 +654,12 @@ private fun SalesScreen(
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(sale.name, color = TextDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Outlined.CalendarToday,
-                                    contentDescription = null,
-                                    tint = TextMuted,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(sale.date, color = TextMuted, fontSize = 12.sp)
-                            }
+                            Text("Date: ${sale.date}", color = TextMuted, fontSize = 12.sp)
                             Spacer(Modifier.height(4.dp))
                             Text(formatKs(sale.amount), color = TextDark, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            imageVector = Icons.Filled.ChevronRight,
                             contentDescription = null,
                             tint = Color(0xFF94A3B8)
                         )
@@ -689,7 +671,7 @@ private fun SalesScreen(
         TotalBanner(
             label = "Total Sales",
             amount = if (filter == "All") totalSales else filtered.sumOf { it.amount },
-            icon = Icons.AutoMirrored.Filled.TrendingUp
+            icon = Icons.Filled.ShoppingCart
         )
     }
 }
@@ -741,7 +723,7 @@ private fun RepairScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Smartphone,
+                                imageVector = Icons.Filled.PhoneAndroid,
                                 contentDescription = repair.name,
                                 tint = Color(0xFF16A34A),
                                 modifier = Modifier.size(28.dp)
@@ -750,16 +732,7 @@ private fun RepairScreen(
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(repair.name, color = TextDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Outlined.CalendarToday,
-                                    contentDescription = null,
-                                    tint = TextMuted,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(repair.date, color = TextMuted, fontSize = 12.sp)
-                            }
+                            Text("Date: ${repair.date}", color = TextMuted, fontSize = 12.sp)
                             Spacer(Modifier.height(4.dp))
                             Text("Fee: ${formatKs(repair.fee)}", color = TextDark, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                         }
@@ -785,7 +758,7 @@ private fun RepairScreen(
         TotalBanner(
             label = "Total Repair Income",
             amount = if (filter == "All") totalRepair else filtered.sumOf { it.fee },
-            icon = Icons.Default.Build
+            icon = Icons.Filled.Build
         )
     }
 }
@@ -845,7 +818,7 @@ private fun AccessoriesScreen(
         TotalBanner(
             label = "Total Accessories Sales",
             amount = totalAccessories,
-            icon = Icons.Default.ShoppingCart
+            icon = Icons.Filled.ShoppingCart
         )
     }
 }
@@ -879,7 +852,7 @@ private fun ReportsScreen(
         TopBlueScreenBar(
             title = "Reports",
             onBack = onBack,
-            trailingIcon = Icons.Outlined.CalendarToday,
+            trailingIcon = Icons.Filled.Add,
             onTrailingClick = onAddExpenseClick
         )
 
@@ -912,17 +885,13 @@ private fun ReportsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Outlined.CalendarToday, contentDescription = null, tint = TextDark, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(selectedDate, color = TextDark, fontWeight = FontWeight.Bold)
-                    }
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = TextDark)
+                    Text(selectedDate, color = TextDark, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = TextDark)
                 }
             }
 
             Button(
-                onClick = { /* Refresh view */ },
+                onClick = {},
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = HeaderBlueStart),
                 modifier = Modifier.height(48.dp)
@@ -943,7 +912,7 @@ private fun ReportsScreen(
                 ReportBoxCard(
                     title = "Sales",
                     amount = dSales,
-                    icon = Icons.Default.ShoppingCart,
+                    icon = Icons.Filled.ShoppingCart,
                     bg = Color(0xFFDBEAFE),
                     fg = Color(0xFF1D4ED8),
                     modifier = Modifier.weight(1f)
@@ -951,7 +920,7 @@ private fun ReportsScreen(
                 ReportBoxCard(
                     title = "Repair",
                     amount = dRepair,
-                    icon = Icons.Default.Build,
+                    icon = Icons.Filled.Build,
                     bg = Color(0xFFDCFCE7),
                     fg = Color(0xFF15803D),
                     modifier = Modifier.weight(1f)
@@ -962,7 +931,7 @@ private fun ReportsScreen(
                 ReportBoxCard(
                     title = "Accessories",
                     amount = dAcc,
-                    icon = Icons.Default.Inventory2,
+                    icon = Icons.Filled.ShoppingCart,
                     bg = Color(0xFFF3E8FF),
                     fg = Color(0xFF7E22CE),
                     modifier = Modifier.weight(1f)
@@ -970,7 +939,7 @@ private fun ReportsScreen(
                 ReportBoxCard(
                     title = "Expenses",
                     amount = dExp,
-                    icon = Icons.Default.Paid,
+                    icon = Icons.Filled.Info,
                     bg = Color(0xFFFFEDD5),
                     fg = Color(0xFFC2410C),
                     modifier = Modifier.weight(1f)
@@ -981,7 +950,7 @@ private fun ReportsScreen(
         TotalBanner(
             label = "Total Profit",
             amount = dProfit,
-            icon = Icons.AutoMirrored.Filled.TrendingUp,
+            icon = Icons.Filled.CheckCircle,
             bgColor = Color(0xFFDCFCE7),
             accentColor = Color(0xFF15803D)
         )
