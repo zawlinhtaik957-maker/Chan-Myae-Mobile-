@@ -1,5 +1,6 @@
 
 name: Extract Full Source
+
 on:
   workflow_dispatch:
   push:
@@ -21,6 +22,7 @@ jobs:
           unzip -q CHAN-MYAE-MOBILE-SERVICE-FULL-SOURCE.zip -d /tmp/source
           ROOT=$(find /tmp/source -name settings.gradle.kts -print -quit | xargs dirname)
           rsync -a "$ROOT"/ ./ --exclude='.git/'
+          rm -f .github/workflows/build-apk.yml
           rm -f CHAN-MYAE-MOBILE-SERVICE-FULL-SOURCE.zip
 
       - name: Save files
