@@ -1,5 +1,5 @@
 
-name: Build CHAN MYAE Mobile Service
+name: Build CHAN MYAE Mobile Service APK
 
 on:
   workflow_dispatch:
@@ -7,190 +7,28 @@ on:
     branches:
       - main
 
-permissions:
-  contents: write
-
 jobs:
-  bootstrap:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Create Android project files
-        run: |
-          mkdir -p app/src/main/java/com/chanmyae/mobileservice
-          mkdir -p app/src/main/res/values
-          mkdir -p .github/workflows
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-          cat > build.gradle.kts <<'EOF'
-          plugins {
-              id("com.android.application") version "8.7.3" apply false
-              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
-              id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
-          }
-          EOF
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
-          cat > gradle.properties <<'EOF'
-          android.useAndroidX=true
-          kotlin.code.style=official
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-          EOF
+      - name: Build APK
+        run: gradle assembleDebug --stacktrace
 
-          cat > settings.gradle.kts <<'EOF'
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "CHAN-MYAE-MOBILE-SERVICE"
-          include(":app")
-          EOF
-
-          cat > app/build.gradle.kts <<'EOF'
-          plugins {
-              id("com.android.application")
-              id("org.jetbrains.kotlin.android")
-              id("org.jetbrains.kotlin.plugin.compose")
-          }
-          android {
-              namespace = "com.chanmyae.mobileservice"
-              compileSdk = 35
-              defaultConfig {
-                  applicationId = "com.chanmyae.mobileservice"
-                  minSdk = 23
-                  targetSdk = 35
-                  versionCode = 1
-                  versionName = "1.0"
-              }
-              buildFeatures { compose = true }
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              kotlinOptions { jvmTarget = "17" }
-          }
-          dependencies {
-              implementation("androidx.core:core-ktx:1.15.0")
-              implementation("androidx.activity:activity-compose:1.10.0")
-              implementation(platform("androidx.compose:compose-bom:2025.01.00"))
-              implementation("androidx.compose.material3:material3")
-              implementation("androidx.compose.ui:ui")
-              implementation("androidx.compose.ui:ui-tooling-preview")
-          }
-          EOF
-
-          cat > app/src/main/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <application
-                  android:allowBackup="true"
-                  android:label="CHAN MYAE MOBILE SERVICE"
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN"/>
-                          <category android:name="android.intent.category.LAUNCHER"/>
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-
-          cat > app/src/main/java/com/chanmyae/mobileservice/MainActivity.kt <<'EOF'
-          package com.chanmyae.mobileservice
-
-          import android.os.Bundle
-          import androidx.activity.ComponentActivity
-          import androidx.activity.compose.setContent
-          import androidx.compose.foundation.background
-          import androidx.compose.foundation.layout.*
-          import androidx.compose.foundation.lazy.grid.GridCells
-          import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-          import androidx.compose.foundation.lazy.grid.items
-          import androidx.compose.material3.*
-          import androidx.compose.runtime.*
-          import androidx.compose.ui.Alignment
-          import androidx.compose.ui.Modifier
-          import androidx.compose.ui.graphics.Color
-          import androidx.compose.ui.text.font.FontWeight
-          import androidx.compose.ui.unit.dp
-          import androidx.compose.ui.unit.sp
-
-          class MainActivity : ComponentActivity() {
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-                  setContent { Dashboard() }
-              }
-          }
-
-          @Composable
-          fun Dashboard() {
-              val blue = Color(0xFF0756B5)
-              var page by remember { mutableStateOf("Dashboard") }
-              val sections = listOf(
-                  "Phone Sales", "Phone Repair", "Accessories Sales",
-                  "Expenses", "Daily Reports", "Monthly Reports"
-              )
-              MaterialTheme {
-                  Column(
-                      Modifier.fillMaxSize().background(Color(0xFFF2F6FC))
-                          .padding(16.dp)
-                  ) {
-                      Text("CHAN MYAE", color = blue, fontSize = 27.sp,
-                          fontWeight = FontWeight.Bold)
-                      Text("MOBILE SERVICE", color = blue, fontSize = 18.sp)
-                      Text("09693839067", color = Color.DarkGray)
-                      Spacer(Modifier.height(20.dp))
-                      Text(page, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                      if (page == "Dashboard") {
-                          LazyVerticalGrid(
-                              columns = GridCells.Fixed(2),
-                              modifier = Modifier.weight(1f),
-                              horizontalArrangement = Arrangement.spacedBy(10.dp),
-                              verticalArrangement = Arrangement.spacedBy(10.dp)
-                          ) {
-                              items(sections) { item ->
-                                  Button(
-                                      onClick = { page = item },
-                                      modifier = Modifier.height(100.dp).fillMaxWidth(),
-                                      colors = ButtonDefaults.buttonColors(
-                                          containerColor = blue
-                                      )
-                                  ) { Text(item) }
-                              }
-                          }
-                      } else {
-                          Text("Coming soon", modifier = Modifier.padding(16.dp))
-                          Button(onClick = { page = "Dashboard" }) {
-                              Text("Back to Dashboard")
-                          }
-                      }
-                  }
-              }
-          }
-          EOF
-
-          cat > app/src/main/res/values/strings.xml <<'EOF'
-          <resources>
-              <string name="app_name">CHAN MYAE MOBILE SERVICE</string>
-          </resources>
-          EOF
-
-      - name: Commit generated project
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
-          git diff --cached --quiet || git commit -m "Create fresh Android project"
-          git push
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CHAN-MYAE-MOBILE-SERVICE-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
