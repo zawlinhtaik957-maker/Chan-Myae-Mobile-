@@ -7,6 +7,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,6 +25,12 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify project resources
+        run: |
+          test -f app/src/main/res/drawable-nodpi/chan_myae_background.jpg
+          test -f app/src/main/res/drawable/ic_launcher.xml
+          grep -q 'chan_myae_background' app/src/main/java/com/chanmyae/mobileservice/MainActivity.kt
 
       - name: Build APK
         run: gradle assembleDebug --stacktrace
