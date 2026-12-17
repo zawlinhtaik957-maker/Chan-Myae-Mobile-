@@ -1,14 +1,9 @@
 # CHAN MYAE MOBILE SERVICE
 
-Android project source. Package: `com.chanmyae.mobileservice`.
-
-- Clean blue-and-white interface (no background image)
-- Separate dashboard entries for Phone Sales, Phone Repair, Accessories Sales, Expenses, Daily Reports and Monthly Reports
-- No installment feature
-- Business contact: 09693839067
+Android source project. Blue-and-white English UI. Phone Sales, Phone Repair, Accessories Sales, Expenses, Daily Reports and Monthly Reports. Sales and repair entries are stored locally on the device using SharedPreferences. Installment sales are intentionally not included.
 
 ## Build
-Run the GitHub Actions workflow `Build CHAN MYAE Mobile Service APK`.
+Open this repository in GitHub and run the `Build CHAN MYAE Mobile Service APK` workflow from Actions, or push to `main`. The workflow uploads `app-debug.apk` as an artifact.
 
-## Important status
-This source currently contains the dashboard/navigation UI only. It is not yet a complete business app. Google sign-in, Firebase/Firestore cloud sync, offline record storage, sales/repair/accessory forms, income/expense/profit calculations, and pending-repair notifications are not implemented. Configure Firebase and implement/test these features before using this app for real business records.
+## Important current limitations
+This source currently provides local/offline record storage only. Firebase Authentication, Google sign-in, Firestore multi-device synchronization, and scheduled/persistent repair notifications are not implemented in this version. Do not treat those features as complete. The existing `google-services.json` must be placed in `app/` before Firebase integration; do not upload private service-account keys.
